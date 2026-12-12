@@ -1,0 +1,1894 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lucif Scan AI — Tree, Plant & Grass Scanner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            sagecanvas: '#A3B0A7',
+            offwhite: '#F7F9F7',
+            forestdeep: '#1F4E2B',
+            forestmid: '#2E6F3E',
+            careblue: '#5B76B8',
+            caregreen: '#3C8D55',
+            inkdark: '#162219',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Soft sage-green backdrop & clean mobile-first shell */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: #A3B0A7;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(247, 249, 247, 0.35), transparent 42%),
+        radial-gradient(circle at 88% 88%, rgba(31, 78, 43, 0.14), transparent 45%);
+      color: #162219;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .phone-frame {
+      background-color: #F7F9F7;
+      box-shadow: 0 24px 60px rgba(22, 34, 25, 0.22), 0 0 0 1px rgba(31, 78, 43, 0.12);
+    }
+
+    .soft-card {
+      background-color: #FFFFFF;
+      box-shadow: 0 10px 28px rgba(22, 34, 25, 0.08);
+    }
+
+    /* Video-theme intro animations */
+    @keyframes namastePop {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.9);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.03);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes namasteFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes canopyGentleSway {
+      0%, 100% {
+        transform: rotate(-1.5deg);
+      }
+      50% {
+        transform: rotate(1.8deg);
+      }
+    }
+
+    @keyframes introProgress {
+      0% {
+        width: 0%;
+      }
+      100% {
+        width: 100%;
+      }
+    }
+
+    .anim-namaste-pop {
+      animation: namastePop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .anim-namaste-float {
+      animation: namasteFloat 2.4s ease-in-out 0.6s infinite;
+    }
+
+    .anim-line-1 {
+      opacity: 0;
+      animation: fadeSlideUp 0.45s ease-out 0.25s forwards;
+    }
+
+    .anim-line-2 {
+      opacity: 0;
+      animation: fadeSlideUp 0.45s ease-out 0.55s forwards;
+    }
+
+    .anim-pot-scene {
+      opacity: 0;
+      animation: fadeSlideUp 0.55s ease-out 0.8s forwards;
+    }
+
+    .anim-canopy-sway {
+      transform-origin: 90px 105px;
+      animation: canopyGentleSway 3s ease-in-out 0.9s infinite;
+    }
+
+    .anim-progress-run {
+      animation: introProgress 3.2s linear forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E8EFE9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #8FA195;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-forestmid/20 selection:text-forestdeep">
+  <!-- Main Mobile-First App Shell -->
+  <div class="mx-auto flex min-h-screen w-full justify-center sm:px-4 sm:py-5">
+    <div
+      id="appShell"
+      class="phone-frame relative flex min-h-screen w-full max-w-md flex-col sm:min-h-[calc(100vh-2.5rem)] sm:rounded-[2.25rem]"
+    >
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-forestdeep/10 bg-[#F7F9F7]/95 px-4 py-3 backdrop-blur-md sm:rounded-t-[2.25rem]">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#E5EEE7] text-forestdeep ring-1 ring-forestdeep/15">
+            <svg class="h-6 w-6" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 24c0 4.5 3 7 7 7s7-2.5 7-7H11Z" fill="#A3B0A7" fill-opacity="0.35" />
+              <path d="M18 24V11" />
+              <path d="M18 17c-4.5 0-7.5-2.8-7.5-6.5 4.2 0 7.5 2.3 7.5 6.5Z" fill="#2E6F3E" fill-opacity="0.22" />
+              <path d="M18 14c4.5 0 7.5-2.8 7.5-6.5-4.2 0-7.5 2.3-7.5 6.5Z" fill="#2E6F3E" fill-opacity="0.22" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="truncate text-sm font-extrabold tracking-tight text-inkdark sm:text-base">
+                Lucif Scan AI
+              </h1>
+              <span class="shrink-0 rounded-full bg-[#E3EDE5] px-2 py-0.5 text-[10px] font-bold text-forestdeep">
+                Field Scanner
+              </span>
+            </div>
+            <p class="truncate text-[11px] font-medium text-inkdark/65">
+              Trees, Plants &amp; Grass Identification
+            </p>
+          </div>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-1.5">
+          <!-- WhatsApp Share / Invite Button -->
+          <button
+            id="openShareBtn"
+            type="button"
+            class="inline-flex items-center gap-1 rounded-full bg-forestdeep px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-forestmid active:scale-[0.98]"
+            title="Share WhatsApp Invite Link"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+              <polyline points="16 6 12 2 8 6" />
+              <line x1="12" y1="2" x2="12" y2="15" />
+            </svg>
+            <span>WhatsApp</span>
+          </button>
+
+          <!-- Mode / API Settings Button -->
+          <button
+            id="openSettingsBtn"
+            type="button"
+            class="inline-flex items-center gap-1 rounded-full border border-forestdeep/15 bg-white px-2 py-1 text-[10px] font-bold text-inkdark/80 transition hover:border-forestdeep/35"
+            title="API Key & Mode Settings"
+          >
+            <span id="modeDot" class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+            <span id="modeLabel">Demo</span>
+          </button>
+
+          <!-- Replay Intro Button -->
+          <button
+            id="replayIntroBtn"
+            type="button"
+            class="inline-flex h-8 items-center gap-1 rounded-xl border border-forestdeep/15 bg-white px-2 text-[10px] font-bold text-inkdark/80 transition hover:border-forestdeep/35 hover:text-forestdeep"
+            title="Replay Video Intro"
+          >
+            <svg class="h-3.5 w-3.5 text-forestdeep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>Intro</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Joined via Invite Link Banner -->
+      <div id="inviteBanner" class="hidden px-4 pt-2.5">
+        <div class="flex items-center justify-between gap-2 rounded-2xl border border-forestmid/30 bg-[#E4F0E6] px-3.5 py-2 text-xs font-semibold text-forestdeep">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-forestdeep text-[10px] font-extrabold text-white">
+              ✓
+            </span>
+            <span id="inviteBannerText">Joined via Lucif Scan AI invite link!</span>
+          </div>
+          <button
+            id="closeInviteBannerBtn"
+            type="button"
+            class="rounded-lg px-1.5 py-0.5 text-xs font-bold text-forestdeep/70 hover:text-forestdeep"
+            aria-label="Dismiss banner"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Non-Blocking Notification Toast -->
+      <div id="toastBanner" class="hidden px-4 pt-2.5">
+        <div
+          id="toastBox"
+          class="flex items-start justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-semibold shadow-sm"
+        >
+          <p id="toastText" class="leading-relaxed"></p>
+          <button
+            id="closeToastBtn"
+            type="button"
+            class="shrink-0 rounded-lg px-1.5 py-0.5 text-xs font-bold opacity-75 hover:opacity-100"
+            aria-label="Close notification"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Workspace -->
+      <main class="flex-1 overflow-y-auto px-4 pb-24 pt-3">
+        <!-- TAB 1: SCAN VIEWFINDER + CARE CARD -->
+        <section id="tabScan" class="space-y-4">
+          <!-- Viewfinder & White Bottom Dock -->
+          <div class="overflow-hidden rounded-[1.85rem] bg-[#D9E2DC] shadow-sm ring-1 ring-forestdeep/10">
+            <div class="relative aspect-[4/3] w-full overflow-hidden bg-[#CFD9D2]">
+              <!-- Top-right reset/close button -->
+              <button
+                id="resetViewBtn"
+                type="button"
+                class="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-xs font-bold text-inkdark/80 shadow-xs backdrop-blur-xs transition hover:bg-white"
+                title="Reset Viewfinder"
+                aria-label="Reset Viewfinder"
+              >
+                ✕
+              </button>
+
+              <!-- Viewfinder Corner Brackets -->
+              <div class="pointer-events-none absolute inset-5 z-10">
+                <span class="absolute left-0 top-0 h-7 w-7 rounded-tl-2xl border-l-[3px] border-t-[3px] border-white/95 drop-shadow-xs"></span>
+                <span class="absolute right-0 top-0 h-7 w-7 rounded-tr-2xl border-r-[3px] border-t-[3px] border-white/95 drop-shadow-xs"></span>
+                <span class="absolute bottom-0 left-0 h-7 w-7 rounded-bl-2xl border-b-[3px] border-l-[3px] border-white/95 drop-shadow-xs"></span>
+                <span class="absolute bottom-0 right-0 h-7 w-7 rounded-br-2xl border-b-[3px] border-r-[3px] border-white/95 drop-shadow-xs"></span>
+              </div>
+
+              <!-- Idle Botanical Emblem -->
+              <div id="idleVisual" class="flex h-full w-full flex-col items-center justify-center px-6 text-center">
+                <div class="flex h-20 w-20 items-center justify-center rounded-3xl bg-white/80 text-forestdeep shadow-xs ring-1 ring-forestdeep/10">
+                  <svg class="h-12 w-12" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 44c0 7.5 5 12 12 12s12-4.5 12-12H20Z" fill="#A3B0A7" fill-opacity="0.4" />
+                    <path d="M32 44V20" />
+                    <path d="M32 31c-8 0-13-4.8-13-11 7.2 0 13 4 13 11Z" fill="#2E6F3E" fill-opacity="0.22" />
+                    <path d="M32 26c8 0 13-4.8 13-11-7.2 0-13 4-13 11Z" fill="#2E6F3E" fill-opacity="0.22" />
+                  </svg>
+                </div>
+                <p class="mt-2.5 text-xs font-bold text-inkdark/80">
+                  Frame a leaf, stem, flower, or grass blade
+                </p>
+                <p class="mt-0.5 text-[11px] text-inkdark/60">
+                  Tap shutter to scan or pick from Photos / samples below
+                </p>
+              </div>
+
+              <!-- Live Camera Video Stream -->
+              <video
+                id="webcamVideo"
+                autoplay
+                playsinline
+                muted
+                class="hidden h-full w-full object-cover"
+              ></video>
+
+              <!-- Selected or Sample Photo Preview -->
+              <img
+                id="previewImg"
+                alt="Specimen preview"
+                class="hidden h-full w-full object-cover"
+              />
+
+              <!-- Photo Source Pill -->
+              <div
+                id="photoCaptionPill"
+                class="pointer-events-none absolute bottom-3 left-3 z-20 hidden rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-inkdark shadow-xs backdrop-blur-xs"
+              ></div>
+            </div>
+
+            <!-- Crisp White Bottom Dock: Photos Tile + Circular Green-Ringed Shutter -->
+            <div class="flex items-center justify-between bg-white px-5 py-3.5">
+              <label
+                for="galleryInput"
+                class="flex cursor-pointer items-center gap-2 rounded-2xl border border-forestdeep/15 bg-[#F4F8F5] px-3 py-2 text-xs font-bold text-inkdark transition hover:border-forestdeep/35 hover:bg-[#EBF2EC]"
+              >
+                <span class="flex h-7 w-7 items-center justify-center rounded-xl bg-[#DCE7DF] text-forestdeep">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                  </svg>
+                </span>
+                <span>Photos</span>
+              </label>
+              <input id="galleryInput" type="file" accept="image/*" class="hidden" />
+
+              <!-- Circular Shutter Button -->
+              <div class="flex flex-col items-center">
+                <button
+                  id="shutterBtn"
+                  type="button"
+                  class="group relative flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-caregreen bg-white p-1 shadow-sm transition active:scale-95"
+                  aria-label="Scan Specimen"
+                >
+                  <span class="flex h-full w-full items-center justify-center rounded-full bg-caregreen text-white transition group-hover:bg-forestdeep">
+                    <svg id="shutterCamIcon" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                      <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    <svg id="shutterSpinner" class="hidden h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                      <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
+                    </svg>
+                  </span>
+                </button>
+                <span id="shutterHint" class="mt-1 text-[10px] font-bold text-caregreen">
+                  Tap to Scan
+                </span>
+              </div>
+
+              <!-- Live Camera Toggle -->
+              <button
+                id="liveCamBtn"
+                type="button"
+                class="flex items-center gap-1.5 rounded-2xl border border-forestdeep/15 bg-[#F4F8F5] px-3 py-2 text-xs font-bold text-inkdark transition hover:border-forestdeep/35 hover:bg-[#EBF2EC]"
+              >
+                <span class="h-2 w-2 rounded-full bg-caregreen"></span>
+                <span id="liveCamLabel">Camera</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Samples & Optional Botanical Clues -->
+          <div class="soft-card rounded-[1.5rem] p-3.5 ring-1 ring-forestdeep/10">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-forestmid">
+                Quick Test Samples
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-sample="monstera" class="sample-btn rounded-full border border-forestdeep/15 bg-[#F4F8F5] px-2.5 py-1 text-[11px] font-bold text-inkdark transition hover:border-forestmid hover:bg-[#E5EFE7]">
+                  Monstera (Plant)
+                </button>
+                <button type="button" data-sample="neem" class="sample-btn rounded-full border border-forestdeep/15 bg-[#F4F8F5] px-2.5 py-1 text-[11px] font-bold text-inkdark transition hover:border-forestmid hover:bg-[#E5EFE7]">
+                  Neem (Tree)
+                </button>
+                <button type="button" data-sample="bermuda" class="sample-btn rounded-full border border-forestdeep/15 bg-[#F4F8F5] px-2.5 py-1 text-[11px] font-bold text-inkdark transition hover:border-forestmid hover:bg-[#E5EFE7]">
+                  Bermuda (Grass)
+                </button>
+              </div>
+            </div>
+
+            <!-- Clue Chips -->
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              <button type="button" data-clue="Split/fenestrated or broad leaves" class="clue-chip rounded-full border border-forestdeep/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-inkdark/80 transition hover:bg-[#EEF5EF]">
+                + Leaf shape
+              </button>
+              <button type="button" data-clue="Parallel veins & creeping nodes" class="clue-chip rounded-full border border-forestdeep/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-inkdark/80 transition hover:bg-[#EEF5EF]">
+                + Parallel grass veins
+              </button>
+              <button type="button" data-clue="Woody bark or flower/seed spike" class="clue-chip rounded-full border border-forestdeep/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-inkdark/80 transition hover:bg-[#EEF5EF]">
+                + Bark / spike
+              </button>
+            </div>
+
+            <input
+              id="clueInput"
+              type="text"
+              placeholder="Optional notes (e.g., indoor pot, lawn patch, dry leaf tips)..."
+              class="mt-2.5 w-full rounded-xl border border-forestdeep/15 bg-[#F9FBFA] px-3 py-2 text-xs text-inkdark placeholder:text-inkdark/45 focus:border-forestmid focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <!-- Identification & Care Card with Circular Progress Rings -->
+          <article id="careCard" class="soft-card overflow-hidden rounded-[1.75rem] ring-1 ring-forestdeep/10">
+            <div class="relative h-36 w-full overflow-hidden bg-[#E3ECE5]">
+              <img
+                id="careBannerImg"
+                alt="Specimen preview"
+                class="h-full w-full object-cover"
+              />
+              <div class="absolute left-3 top-3 flex items-center gap-1.5">
+                <span id="careCategoryBadge" class="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-extrabold text-forestdeep shadow-xs">
+                  Plant
+                </span>
+                <span id="careConfidenceBadge" class="rounded-full bg-inkdark/80 px-2.5 py-1 text-[11px] font-semibold text-white">
+                  94% Match
+                </span>
+              </div>
+            </div>
+
+            <div class="p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <h2 id="careCommonName" class="text-lg font-extrabold leading-snug text-inkdark">
+                    Monstera deliciosa
+                  </h2>
+                  <p id="careScientificName" class="text-xs italic text-inkdark/65">
+                    Monstera deliciosa
+                  </p>
+                </div>
+                <span id="careLocationTag" class="shrink-0 rounded-xl bg-[#EEF4EF] px-2.5 py-1 text-[11px] font-bold text-forestdeep">
+                  indoor
+                </span>
+              </div>
+
+              <!-- Circular Watering & Fertilizing Progress Rings -->
+              <div class="mt-4 grid grid-cols-2 gap-3">
+                <div class="flex items-center gap-3 rounded-2xl border border-forestdeep/10 bg-[#F9FBFA] p-3">
+                  <div class="relative h-14 w-14 shrink-0">
+                    <svg class="h-14 w-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
+                      <circle cx="28" cy="28" r="22" fill="none" stroke="#E2E8F0" stroke-width="5" />
+                      <circle
+                        id="waterRing"
+                        cx="28"
+                        cy="28"
+                        r="22"
+                        fill="none"
+                        stroke="#5B76B8"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                      <span id="waterDaysNum" class="text-sm font-extrabold leading-none text-inkdark">7</span>
+                      <span class="mt-0.5 text-[9px] font-bold text-inkdark/60">Days</span>
+                    </div>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-extrabold text-inkdark">Watering in</p>
+                    <p id="waterSubtext" class="mt-0.5 text-[10px] leading-tight text-inkdark/65">
+                      Top soil dry check
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3 rounded-2xl border border-forestdeep/10 bg-[#F9FBFA] p-3">
+                  <div class="relative h-14 w-14 shrink-0">
+                    <svg class="h-14 w-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
+                      <circle cx="28" cy="28" r="22" fill="none" stroke="#E2E8F0" stroke-width="5" />
+                      <circle
+                        id="fertRing"
+                        cx="28"
+                        cy="28"
+                        r="22"
+                        fill="none"
+                        stroke="#3C8D55"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                      <span id="fertDaysNum" class="text-sm font-extrabold leading-none text-inkdark">35</span>
+                      <span class="mt-0.5 text-[9px] font-bold text-inkdark/60">Days</span>
+                    </div>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-extrabold text-inkdark">Fertilizing in</p>
+                    <p id="fertSubtext" class="mt-0.5 text-[10px] leading-tight text-inkdark/65">
+                      Balanced NPK feed
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Family & Mode Meta -->
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F4F8F5] px-3 py-2 text-[11px]">
+                <div>
+                  <span class="font-semibold text-inkdark/60">Family:</span>
+                  <span id="careFamily" class="ml-1 font-bold text-inkdark">Araceae</span>
+                </div>
+                <span id="careSourceTag" class="font-bold text-forestmid">Lucif Demo Mode</span>
+              </div>
+
+              <!-- Observed Traits -->
+              <div class="mt-3">
+                <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-forestmid">
+                  Key Identification Features
+                </h3>
+                <ul id="careTraitsList" class="mt-1.5 space-y-1 text-xs leading-relaxed text-inkdark/85"></ul>
+              </div>
+
+              <!-- Care & Field Notes -->
+              <div class="mt-3 rounded-2xl border border-forestdeep/10 bg-[#F9FBFA] p-3">
+                <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-forestdeep">
+                  Care &amp; Field Guide
+                </h3>
+                <p id="careNotesText" class="mt-1 text-xs leading-relaxed text-inkdark/85"></p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- TAB 2: PLANTS & TREES LIBRARY -->
+        <section id="tabPlants" class="hidden space-y-3">
+          <div class="soft-card rounded-2xl p-3.5 ring-1 ring-forestdeep/10">
+            <h2 class="text-sm font-extrabold text-inkdark">Plants &amp; Trees Guide</h2>
+            <p class="mt-0.5 text-xs text-inkdark/65">
+              Tap any species to load it into the scanner card with watering &amp; fertilizing schedules.
+            </p>
+          </div>
+          <div id="plantsList" class="space-y-3"></div>
+        </section>
+
+        <!-- TAB 3: GRASSES & WEEDS GUIDE -->
+        <section id="tabGrass" class="hidden space-y-3">
+          <div class="soft-card rounded-2xl p-3.5 ring-1 ring-forestdeep/10">
+            <h2 class="text-sm font-extrabold text-inkdark">Grasses &amp; Groundcover</h2>
+            <p class="mt-0.5 text-xs text-inkdark/65">
+              Compare leaf blades, nodes, and seed heads for turf, pasture, and field grasses.
+            </p>
+          </div>
+          <div id="grassList" class="space-y-3"></div>
+        </section>
+
+        <!-- TAB 4: SCAN HISTORY -->
+        <section id="tabHistory" class="hidden space-y-3">
+          <div class="soft-card flex items-center justify-between gap-2 rounded-2xl p-3.5 ring-1 ring-forestdeep/10">
+            <div>
+              <h2 class="text-sm font-extrabold text-inkdark">Recent Scans</h2>
+              <p class="text-xs text-inkdark/65">Saved locally in your browser</p>
+            </div>
+            <button
+              id="clearHistoryBtn"
+              type="button"
+              class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+            >
+              Clear
+            </button>
+          </div>
+          <div id="historyList" class="space-y-2.5"></div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav
+        aria-label="Primary Navigation"
+        class="sticky bottom-0 z-30 grid grid-cols-4 border-t border-forestdeep/10 bg-white/95 px-2 py-2 backdrop-blur-md sm:rounded-b-[2.25rem]"
+      >
+        <button
+          type="button"
+          data-tab="scan"
+          class="nav-tab flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-extrabold text-forestdeep bg-[#E8F1EA]"
+        >
+          <span>Scan</span>
+        </button>
+        <button
+          type="button"
+          data-tab="plants"
+          class="nav-tab flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-inkdark/65 transition hover:text-forestdeep"
+        >
+          <span>Plants</span>
+        </button>
+        <button
+          type="button"
+          data-tab="grass"
+          class="nav-tab flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-inkdark/65 transition hover:text-forestdeep"
+        >
+          <span>Grass</span>
+        </button>
+        <button
+          type="button"
+          data-tab="history"
+          class="nav-tab flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-inkdark/65 transition hover:text-forestdeep"
+        >
+          <span>History</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- VIDEO-STYLE INTRO OVERLAY (NON-BLOCKING, SKIPPABLE & REPLAYABLE) -->
+  <div
+    id="introModal"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-[#162219]/65 p-4 backdrop-blur-xs transition-opacity duration-200"
+  >
+    <div class="w-full max-w-sm rounded-[2rem] bg-gradient-to-b from-[#F7F9F7] via-[#F2F7F3] to-[#E6EFE8] p-5 text-inkdark shadow-2xl ring-1 ring-forestdeep/15">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-forestdeep ring-1 ring-forestdeep/15">
+          <span class="h-2 w-2 rounded-full bg-[#D97757]"></span>
+          Lucif Scan AI Intro
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button
+            id="replayIntroAnimBtn"
+            type="button"
+            class="rounded-xl bg-white px-2.5 py-1 text-[11px] font-bold text-forestdeep ring-1 ring-forestdeep/15 transition hover:bg-[#E7F0E9]"
+          >
+            ↻ Replay
+          </button>
+          <button
+            id="skipIntroBtn"
+            type="button"
+            class="rounded-xl bg-forestdeep px-3 py-1 text-xs font-extrabold text-white transition hover:bg-forestmid"
+          >
+            Skip Intro
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-forestdeep/12">
+        <div id="introBar" class="anim-progress-run h-full rounded-full bg-gradient-to-r from-[#D97757] via-caregreen to-forestdeep"></div>
+      </div>
+
+      <!-- Folded Hands "Namaste" Gesture + Title + Subtitle -->
+      <div class="mt-4 flex flex-col items-center text-center">
+        <div class="anim-namaste-pop">
+          <div class="anim-namaste-float flex h-20 w-20 items-center justify-center rounded-3xl bg-white shadow-sm ring-1 ring-forestdeep/12">
+            <!-- Folded Hands Namaste SVG -->
+            <svg class="h-14 w-14" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Namaste folded hands gesture">
+              <circle cx="48" cy="48" r="38" fill="#E8F2EA" />
+              <path d="M48 11V17" stroke="#D97757" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M26 20L31 25" stroke="#2E6F3E" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M70 20L65 25" stroke="#2E6F3E" stroke-width="2.2" stroke-linecap="round" />
+              <path
+                d="M47 25C43 34 35 47 29 58C26 63 29 69 35 70L47 71V25Z"
+                fill="#E89A78"
+                stroke="#1F4E2B"
+                stroke-width="2.3"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M49 25C53 34 61 47 67 58C70 63 67 69 61 70L49 71V25Z"
+                fill="#D97757"
+                stroke="#1F4E2B"
+                stroke-width="2.3"
+                stroke-linejoin="round"
+              />
+              <line x1="48" y1="26" x2="48" y2="71" stroke="#1F4E2B" stroke-width="2" stroke-linecap="round" />
+              <path
+                d="M33 70H63L65 78H31L33 70Z"
+                fill="#2E6F3E"
+                stroke="#1F4E2B"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <h2 class="anim-line-1 mt-3 text-xl font-extrabold tracking-tight text-inkdark">
+          Lucif Scan AI
+        </h2>
+        <p class="anim-line-2 mt-1 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-0.5 text-xs font-bold text-forestdeep ring-1 ring-forestdeep/15">
+          <span>Your Field Companion</span>
+          <span class="text-[#D97757]">• Namaste</span>
+        </p>
+      </div>
+
+      <!-- Colorful Potted Tree / Plant Illustration -->
+      <div class="anim-pot-scene mt-3.5 rounded-2xl bg-white/95 p-3 ring-1 ring-forestdeep/10">
+        <div class="flex items-center gap-3">
+          <div class="flex h-28 w-32 shrink-0 items-center justify-center rounded-2xl bg-[#E4ECE6]">
+            <svg class="h-26 w-28" viewBox="0 0 180 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Colorful potted tree illustration">
+              <ellipse cx="90" cy="146" rx="44" ry="5.5" fill="#1F4E2B" fill-opacity="0.16" />
+              <g class="anim-canopy-sway">
+                <path d="M90 108V56" stroke="#6B4423" stroke-width="6.5" stroke-linecap="round" />
+                <path d="M90 82L68 64" stroke="#6B4423" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M90 76L114 58" stroke="#6B4423" stroke-width="4.5" stroke-linecap="round" />
+                <circle cx="90" cy="44" r="24" fill="#2E6F3E" />
+                <circle cx="63" cy="58" r="20" fill="#3C8D55" />
+                <circle cx="117" cy="54" r="21" fill="#1F4E2B" />
+                <circle cx="76" cy="40" r="15" fill="#52A368" fill-opacity="0.85" />
+                <circle cx="106" cy="42" r="14" fill="#63B378" fill-opacity="0.75" />
+                <circle cx="62" cy="52" r="4.5" fill="#F4A261" />
+                <circle cx="118" cy="48" r="4.5" fill="#E76F51" />
+                <circle cx="90" cy="30" r="4" fill="#F6BD60" />
+                <circle cx="102" cy="63" r="3.8" fill="#E76F51" />
+              </g>
+              <path
+                d="M54 106H126L117 142C116 144.5 114 146 111.5 146H68.5C66 146 64 144.5 63 142L54 106Z"
+                fill="#D97757"
+                stroke="#1F4E2B"
+                stroke-width="2.4"
+                stroke-linejoin="round"
+              />
+              <path d="M58.5 124H121.5" stroke="#F6BD60" stroke-width="3.5" stroke-linecap="round" />
+              <rect
+                x="49"
+                y="98"
+                width="82"
+                height="10"
+                rx="4"
+                fill="#E89A78"
+                stroke="#1F4E2B"
+                stroke-width="2.4"
+              />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="rounded-full bg-[#E6F2E9] px-2.5 py-0.5 text-[10px] font-extrabold text-forestdeep">
+              Trees • Plants • Grass
+            </span>
+            <h3 class="mt-1.5 text-xs font-extrabold leading-snug text-inkdark">
+              Identify &amp; Care Anywhere
+            </h3>
+            <p class="mt-1 text-[11px] leading-relaxed text-inkdark/75">
+              Snap a photo for species insights, watering intervals, and WhatsApp invite links.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="enterAppBtn"
+        type="button"
+        class="mt-4 w-full rounded-2xl bg-forestdeep px-4 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-forestmid active:scale-[0.99]"
+      >
+        Start Scanning →
+      </button>
+    </div>
+  </div>
+
+  <!-- WHATSAPP SHARE & JOIN LINK MODAL -->
+  <div
+    id="shareModal"
+    class="fixed inset-0 z-50 hidden items-end justify-center bg-[#162219]/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+  >
+    <div class="w-full max-w-md rounded-t-[2rem] bg-[#F7F9F7] p-5 text-inkdark shadow-2xl ring-1 ring-forestdeep/15 sm:rounded-[2rem]">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-inkdark">Invite via WhatsApp</h2>
+          <p class="text-xs text-inkdark/65">Share a direct join link to Lucif Scan AI</p>
+        </div>
+        <button
+          id="closeShareModalBtn"
+          type="button"
+          class="rounded-xl bg-white px-2.5 py-1 text-xs font-bold text-inkdark/75 ring-1 ring-forestdeep/15 hover:text-forestdeep"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-3 rounded-2xl bg-white p-3 ring-1 ring-forestdeep/15">
+        <span class="block text-[10px] font-bold uppercase tracking-wider text-forestmid">
+          Invite Join Link
+        </span>
+        <div class="mt-1 flex items-center justify-between gap-2">
+          <input
+            id="inviteLinkInput"
+            type="text"
+            readonly
+            class="w-full truncate rounded-lg bg-[#F4F8F5] px-2.5 py-1.5 text-xs font-semibold text-inkdark focus:outline-none"
+          />
+          <button
+            id="copyLinkBtn"
+            type="button"
+            class="shrink-0 rounded-xl bg-[#E3EDE5] px-3 py-1.5 text-xs font-extrabold text-forestdeep transition hover:bg-forestdeep hover:text-white"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <label for="whatsappMsgInput" class="mb-1 block text-xs font-bold text-inkdark/80">
+          WhatsApp Message
+        </label>
+        <textarea
+          id="whatsappMsgInput"
+          rows="3"
+          class="w-full rounded-2xl border border-forestdeep/15 bg-white p-3 text-xs leading-relaxed text-inkdark focus:border-forestdeep focus:outline-none"
+        ></textarea>
+      </div>
+
+      <div class="mt-4">
+        <a
+          id="whatsappSendAnchor"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex w-full items-center justify-center gap-2 rounded-2xl bg-forestdeep px-4 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-forestmid"
+        >
+          <span>Send on WhatsApp</span>
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL (GEMINI API KEY IN LOCALSTORAGE) -->
+  <div
+    id="settingsModal"
+    class="fixed inset-0 z-50 hidden items-end justify-center bg-[#162219]/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+  >
+    <div class="w-full max-w-md rounded-t-[2rem] bg-[#F7F9F7] p-5 text-inkdark shadow-2xl ring-1 ring-forestdeep/15 sm:rounded-[2rem]">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-inkdark">Scanner Settings</h2>
+          <p class="text-xs text-inkdark/65">Gemini Vision API Key or Demo Mode</p>
+        </div>
+        <button
+          id="closeSettingsBtn"
+          type="button"
+          class="rounded-xl bg-white px-2.5 py-1 text-xs font-bold text-inkdark/75 ring-1 ring-forestdeep/15 hover:text-forestdeep"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p class="mt-2.5 text-xs leading-relaxed text-inkdark/75">
+        Add a Gemini API key to run live photo identification. Your key stays in <code class="rounded bg-white px-1 py-0.5 text-forestdeep">localStorage</code>. Without a key, Lucif Scan AI uses instant demo mode.
+      </p>
+
+      <div class="mt-3">
+        <label for="apiKeyInput" class="mb-1 block text-xs font-bold text-inkdark">
+          Gemini API Key
+        </label>
+        <input
+          id="apiKeyInput"
+          type="password"
+          autocomplete="off"
+          placeholder="AIza..."
+          class="w-full rounded-xl border border-forestdeep/15 bg-white px-3.5 py-2.5 text-xs text-inkdark focus:border-forestdeep focus:outline-none"
+        />
+      </div>
+
+      <div class="mt-4 flex items-center gap-2">
+        <button
+          id="saveApiKeyBtn"
+          type="button"
+          class="flex-1 rounded-xl bg-forestdeep px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-forestmid"
+        >
+          Save Key
+        </button>
+        <button
+          id="clearApiKeyBtn"
+          type="button"
+          class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Lucif Scan AI — Self-contained English mobile-first field scanner app.
+     */
+    const STORAGE_KEYS = {
+      API_KEY: 'lucif_scan_ai_key_en_v1',
+      HISTORY: 'lucif_scan_ai_history_en_v1',
+    };
+
+    const GEMINI_MODEL = 'gemini-2.5-flash';
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 22; // ~138.23
+
+    const SPECIMENS = {
+      monstera: {
+        id: 'monstera',
+        commonName: 'Monstera deliciosa',
+        scientificName: 'Monstera deliciosa',
+        category: 'Plant',
+        family: 'Araceae',
+        location: 'indoor',
+        confidence: '94% Match',
+        waterDays: 7,
+        waterMaxDays: 10,
+        waterNote: 'Water when top 2 in of soil feels dry',
+        fertDays: 35,
+        fertMaxDays: 45,
+        fertNote: 'Diluted balanced houseplant feed',
+        accent: '#2E6F3E',
+        potColor: '#D97757',
+        traits: [
+          'Large glossy heart-shaped leaves with natural splits (fenestrations)',
+          'Prominent midrib and lateral veins',
+          'Aerial roots along climbing or trailing stems',
+        ],
+        notes: 'Thrives in bright indirect light with well-draining potting mix. Avoid standing water in the saucer to prevent root rot.',
+      },
+      neem: {
+        id: 'neem',
+        commonName: 'Neem Tree',
+        scientificName: 'Azadirachta indica',
+        category: 'Tree',
+        family: 'Meliaceae',
+        location: 'outdoor',
+        confidence: '91% Match',
+        waterDays: 10,
+        waterMaxDays: 14,
+        waterNote: 'Deep soak for young saplings; drought-tolerant once established',
+        fertDays: 60,
+        fertMaxDays: 90,
+        fertNote: 'Compost or organic manure around drip line',
+        accent: '#1F4E2B',
+        potColor: '#C86D51',
+        traits: [
+          'Pinnately compound leaves with toothed (serrated) leaflets',
+          'Asymmetric leaflet bases along a central rachis',
+          'Furrowed greyish-brown bark on mature branches',
+        ],
+        notes: 'Fast-growing shade tree suited to warm, sunny climates. Protect young seedlings from frost and heavy waterlogging.',
+      },
+      bermuda: {
+        id: 'bermuda',
+        commonName: 'Bermuda Grass',
+        scientificName: 'Cynodon dactylon',
+        category: 'Grass',
+        family: 'Poaceae',
+        location: 'lawn / field',
+        confidence: '89% Match',
+        waterDays: 4,
+        waterMaxDays: 7,
+        waterNote: 'Light frequent watering in hot dry spells',
+        fertDays: 28,
+        fertMaxDays: 42,
+        fertNote: 'Nitrogen-rich turf or pasture top-dress',
+        accent: '#3C8D55',
+        potColor: '#E08A5B',
+        traits: [
+          'Narrow linear blades with parallel venation and pointed tips',
+          'Creeping runners (stolons) rooting at stem nodes',
+          'Finger-like spikes when flowering in warm months',
+        ],
+        notes: 'Forms a dense mat that controls soil erosion on lawns, embankments, and pastures. Trim or manage runners in crop beds.',
+      },
+      tulsi: {
+        id: 'tulsi',
+        commonName: 'Holy Basil (Tulsi)',
+        scientificName: 'Ocimum tenuiflorum',
+        category: 'Plant',
+        family: 'Lamiaceae',
+        location: 'garden / pot',
+        confidence: '90% Match',
+        waterDays: 3,
+        waterMaxDays: 5,
+        waterNote: 'Keep soil lightly moist without waterlogging',
+        fertDays: 21,
+        fertMaxDays: 30,
+        fertNote: 'Mild organic compost tea or vermicompost',
+        accent: '#2E6F3E',
+        potColor: '#D97757',
+        traits: [
+          'Opposite oval leaves with gently toothed or wavy margins',
+          'Soft fine hairs along young stems and leaves',
+          'Aromatic foliage with square-ish young stems',
+        ],
+        notes: 'Prefers full morning sun and airy, well-draining soil. Pinch flower spikes early to encourage bushier leaf growth.',
+      },
+      crabgrass: {
+        id: 'crabgrass',
+        commonName: 'Crabgrass',
+        scientificName: 'Digitaria sanguinalis',
+        category: 'Grass',
+        family: 'Poaceae',
+        location: 'lawn / border',
+        confidence: '86% Match',
+        waterDays: 5,
+        waterMaxDays: 8,
+        waterNote: 'Thrives in warm soil; avoid over-watering bare patches',
+        fertDays: 30,
+        fertMaxDays: 45,
+        fertNote: 'Dense healthy turf helps crowd out unwanted grass',
+        accent: '#4A8B5C',
+        potColor: '#D97757',
+        traits: [
+          'Spreading clumped habit with flat, medium-wide blades',
+          'Hairy leaf sheaths and visible ligule at blade base',
+          'Radiating seed-head branches resembling crab legs',
+        ],
+        notes: 'Common warm-season grass in lawns and garden edges. Pull before seed heads mature or consult local turf guidance.',
+      },
+    };
+
+    const state = {
+      apiKey: '',
+      currentTab: 'scan',
+      currentImageDataUrl: null,
+      currentMime: 'image/jpeg',
+      currentBase64: '',
+      currentLabel: 'No photo selected',
+      stream: null,
+      isScanning: false,
+      autoDismissTimer: null,
+      history: [],
+    };
+
+    const el = {
+      openShareBtn: document.getElementById('openShareBtn'),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      modeDot: document.getElementById('modeDot'),
+      modeLabel: document.getElementById('modeLabel'),
+      replayIntroBtn: document.getElementById('replayIntroBtn'),
+      inviteBanner: document.getElementById('inviteBanner'),
+      inviteBannerText: document.getElementById('inviteBannerText'),
+      closeInviteBannerBtn: document.getElementById('closeInviteBannerBtn'),
+      toastBanner: document.getElementById('toastBanner'),
+      toastBox: document.getElementById('toastBox'),
+      toastText: document.getElementById('toastText'),
+      closeToastBtn: document.getElementById('closeToastBtn'),
+      tabScan: document.getElementById('tabScan'),
+      tabPlants: document.getElementById('tabPlants'),
+      tabGrass: document.getElementById('tabGrass'),
+      tabHistory: document.getElementById('tabHistory'),
+      navTabs: document.querySelectorAll('.nav-tab'),
+      resetViewBtn: document.getElementById('resetViewBtn'),
+      idleVisual: document.getElementById('idleVisual'),
+      webcamVideo: document.getElementById('webcamVideo'),
+      previewImg: document.getElementById('previewImg'),
+      photoCaptionPill: document.getElementById('photoCaptionPill'),
+      galleryInput: document.getElementById('galleryInput'),
+      shutterBtn: document.getElementById('shutterBtn'),
+      shutterCamIcon: document.getElementById('shutterCamIcon'),
+      shutterSpinner: document.getElementById('shutterSpinner'),
+      shutterHint: document.getElementById('shutterHint'),
+      liveCamBtn: document.getElementById('liveCamBtn'),
+      liveCamLabel: document.getElementById('liveCamLabel'),
+      sampleBtns: document.querySelectorAll('.sample-btn'),
+      clueChips: document.querySelectorAll('.clue-chip'),
+      clueInput: document.getElementById('clueInput'),
+      careCard: document.getElementById('careCard'),
+      careBannerImg: document.getElementById('careBannerImg'),
+      careCategoryBadge: document.getElementById('careCategoryBadge'),
+      careConfidenceBadge: document.getElementById('careConfidenceBadge'),
+      careCommonName: document.getElementById('careCommonName'),
+      careScientificName: document.getElementById('careScientificName'),
+      careLocationTag: document.getElementById('careLocationTag'),
+      waterRing: document.getElementById('waterRing'),
+      waterDaysNum: document.getElementById('waterDaysNum'),
+      waterSubtext: document.getElementById('waterSubtext'),
+      fertRing: document.getElementById('fertRing'),
+      fertDaysNum: document.getElementById('fertDaysNum'),
+      fertSubtext: document.getElementById('fertSubtext'),
+      careFamily: document.getElementById('careFamily'),
+      careSourceTag: document.getElementById('careSourceTag'),
+      careTraitsList: document.getElementById('careTraitsList'),
+      careNotesText: document.getElementById('careNotesText'),
+      plantsList: document.getElementById('plantsList'),
+      grassList: document.getElementById('grassList'),
+      historyList: document.getElementById('historyList'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      introModal: document.getElementById('introModal'),
+      replayIntroAnimBtn: document.getElementById('replayIntroAnimBtn'),
+      skipIntroBtn: document.getElementById('skipIntroBtn'),
+      introBar: document.getElementById('introBar'),
+      enterAppBtn: document.getElementById('enterAppBtn'),
+      shareModal: document.getElementById('shareModal'),
+      closeShareModalBtn: document.getElementById('closeShareModalBtn'),
+      inviteLinkInput: document.getElementById('inviteLinkInput'),
+      copyLinkBtn: document.getElementById('copyLinkBtn'),
+      whatsappMsgInput: document.getElementById('whatsappMsgInput'),
+      whatsappSendAnchor: document.getElementById('whatsappSendAnchor'),
+      settingsModal: document.getElementById('settingsModal'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      saveApiKeyBtn: document.getElementById('saveApiKeyBtn'),
+      clearApiKeyBtn: document.getElementById('clearApiKeyBtn'),
+    };
+
+    /**
+     * Generate a clean SVG data URL artwork for specimen cards & previews.
+     */
+    function createSpecimenArtwork(spec) {
+      const leafColor = spec.accent || '#2E6F3E';
+      const potColor = spec.potColor || '#D97757';
+      const safeTitle = encodeURIComponent(spec.commonName);
+      const isGrass = spec.category === 'Grass';
+
+      const foliageSvg = isGrass
+        ? `
+          <path d="M90 105 C72 78, 56 56, 46 34" stroke="${leafColor}" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M90 105 C82 74, 78 48, 76 24" stroke="#3C8D55" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M90 105 C98 74, 104 48, 110 26" stroke="#1F4E2B" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M90 105 C108 80, 124 60, 136 40" stroke="#52A368" stroke-width="5" stroke-linecap="round" fill="none"/>
+        `
+        : `
+          <path d="M90 106 V62" stroke="#6B4423" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="90" cy="48" r="22" fill="${leafColor}"/>
+          <circle cx="66" cy="60" r="18" fill="#3C8D55"/>
+          <circle cx="114" cy="58" r="18" fill="#1F4E2B"/>
+          <circle cx="92" cy="36" r="14" fill="#52A368" fill-opacity="0.8"/>
+        `;
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140">
+          <rect width="240" height="140" fill="#E3ECE5"/>
+          <circle cx="195" cy="32" r="46" fill="#A3B0A7" fill-opacity="0.28"/>
+          <g transform="translate(30, -8)">
+            <ellipse cx="90" cy="136" rx="36" ry="5" fill="#1F4E2B" fill-opacity="0.14"/>
+            ${foliageSvg}
+            <path d="M62 104 H118 L111 132 H69 Z" fill="${potColor}" stroke="#1F4E2B" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="58" y="98" width="64" height="8" rx="3" fill="#E89A78" stroke="#1F4E2B" stroke-width="2"/>
+          </g>
+          <text x="14" y="128" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#162219" opacity="0.7">${safeTitle}</text>
+        </svg>
+      `.trim();
+
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    /**
+     * Non-blocking toast notification helper.
+     */
+    function showToast(message, tone = 'info') {
+      const styles = {
+        info: 'border-forestdeep/20 bg-white text-inkdark',
+        success: 'border-forestmid/35 bg-[#E5F1E7] text-forestdeep',
+        warn: 'border-amber-300 bg-amber-50 text-amber-950',
+      };
+      el.toastBox.className = `flex items-start justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-semibold shadow-sm ${styles[tone] || styles.info}`;
+      el.toastText.textContent = message;
+      el.toastBanner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      el.toastBanner.classList.add('hidden');
+    }
+
+    /**
+     * Video-style intro controls (auto-dismisses cleanly & never blocks app).
+     */
+    function clearIntroTimer() {
+      if (state.autoDismissTimer) {
+        clearTimeout(state.autoDismissTimer);
+        state.autoDismissTimer = null;
+      }
+    }
+
+    function restartIntroAnimation() {
+      const nodes = el.introModal.querySelectorAll(
+        '.anim-namaste-pop, .anim-namaste-float, .anim-line-1, .anim-line-2, .anim-pot-scene, .anim-canopy-sway, .anim-progress-run'
+      );
+      nodes.forEach((node) => {
+        node.style.animation = 'none';
+        void node.offsetWidth;
+        node.style.animation = '';
+      });
+    }
+
+    function openIntro() {
+      clearIntroTimer();
+      el.introModal.classList.remove('hidden');
+      el.introModal.classList.remove('opacity-0');
+      restartIntroAnimation();
+      state.autoDismissTimer = setTimeout(() => {
+        closeIntro();
+      }, 3300);
+    }
+
+    function closeIntro() {
+      clearIntroTimer();
+      el.introModal.classList.add('opacity-0');
+      setTimeout(() => {
+        el.introModal.classList.add('hidden');
+      }, 180);
+    }
+
+    /**
+     * Tab switching helper.
+     */
+    function switchTab(tabName) {
+      state.currentTab = tabName;
+      el.tabScan.classList.toggle('hidden', tabName !== 'scan');
+      el.tabPlants.classList.toggle('hidden', tabName !== 'plants');
+      el.tabGrass.classList.toggle('hidden', tabName !== 'grass');
+      el.tabHistory.classList.toggle('hidden', tabName !== 'history');
+
+      el.navTabs.forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-tab flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-extrabold text-forestdeep bg-[#E8F1EA]'
+          : 'nav-tab flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-inkdark/65 transition hover:text-forestdeep';
+      });
+    }
+
+    /**
+     * Circular progress ring updater.
+     */
+    function setRingProgress(circleEl, currentDays, maxDays) {
+      const safeMax = Math.max(1, Number(maxDays) || 10);
+      const clamped = Math.max(0, Math.min(safeMax, Number(currentDays) || 0));
+      const ratio = clamped / safeMax;
+      const offset = RING_CIRCUMFERENCE * (1 - ratio);
+      circleEl.setAttribute('stroke-dasharray', RING_CIRCUMFERENCE.toFixed(2));
+      circleEl.setAttribute('stroke-dashoffset', offset.toFixed(2));
+    }
+
+    /**
+     * Render the identification & care card.
+     */
+    function renderCareCard(data) {
+      const artUrl = data.imageUrl || createSpecimenArtwork(data);
+      el.careBannerImg.src = artUrl;
+      el.careBannerImg.alt = data.commonName || 'Identified specimen';
+      el.careCategoryBadge.textContent = data.category || 'Plant';
+      el.careConfidenceBadge.textContent = data.confidence || 'Demo Match';
+      el.careCommonName.textContent = data.commonName || 'Unknown Specimen';
+      el.careScientificName.textContent = data.scientificName || 'Species pending';
+      el.careLocationTag.textContent = data.location || 'field';
+
+      const wDays = Number(data.waterDays ?? 7);
+      const wMax = Number(data.waterMaxDays ?? 10);
+      el.waterDaysNum.textContent = String(wDays);
+      el.waterSubtext.textContent = data.waterNote || 'Check soil moisture';
+      setRingProgress(el.waterRing, wDays, wMax);
+
+      const fDays = Number(data.fertDays ?? 30);
+      const fMax = Number(data.fertMaxDays ?? 45);
+      el.fertDaysNum.textContent = String(fDays);
+      el.fertSubtext.textContent = data.fertNote || 'Seasonal feeding interval';
+      setRingProgress(el.fertRing, fDays, fMax);
+
+      el.careFamily.textContent = data.family || 'Botanical';
+      el.careSourceTag.textContent = data.isLiveAI ? 'Lucif Live AI' : 'Lucif Demo Mode';
+
+      const traits = Array.isArray(data.traits) && data.traits.length
+        ? data.traits
+        : ['Leaf and stem features analyzed from photo'];
+      el.careTraitsList.innerHTML = traits
+        .map((t) => `<li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-caregreen"></span><span>${escapeHtml(t)}</span></li>`)
+        .join('');
+
+      el.careNotesText.textContent = data.notes || 'Take clear daylight shots of leaves, stems, and flowers or seed heads.';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Viewfinder image & camera helpers.
+     */
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach((track) => track.stop());
+        state.stream = null;
+      }
+      el.webcamVideo.srcObject = null;
+      el.webcamVideo.classList.add('hidden');
+      el.liveCamLabel.textContent = 'Camera';
+    }
+
+    function showPhotoInViewfinder(dataUrl, mimeType, labelText) {
+      stopCamera();
+      state.currentImageDataUrl = dataUrl;
+      state.currentMime = mimeType || 'image/jpeg';
+      const parts = String(dataUrl).split(',');
+      state.currentBase64 = parts.length > 1 ? parts[1] : '';
+      state.currentLabel = labelText || 'Selected photo';
+
+      el.idleVisual.classList.add('hidden');
+      el.previewImg.src = dataUrl;
+      el.previewImg.classList.remove('hidden');
+      el.photoCaptionPill.textContent = state.currentLabel;
+      el.photoCaptionPill.classList.remove('hidden');
+    }
+
+    function resetViewfinder() {
+      stopCamera();
+      state.currentImageDataUrl = null;
+      state.currentBase64 = '';
+      state.currentLabel = 'No photo selected';
+      el.previewImg.src = '';
+      el.previewImg.classList.add('hidden');
+      el.photoCaptionPill.classList.add('hidden');
+      el.idleVisual.classList.remove('hidden');
+      el.galleryInput.value = '';
+    }
+
+    async function startLiveCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Live camera is unavailable here. Use Photos or a quick sample.', 'warn');
+        return;
+      }
+      try {
+        stopCamera();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false,
+        });
+        state.stream = stream;
+        state.currentImageDataUrl = null;
+        state.currentBase64 = '';
+        el.idleVisual.classList.add('hidden');
+        el.previewImg.classList.add('hidden');
+        el.photoCaptionPill.classList.add('hidden');
+        el.webcamVideo.srcObject = stream;
+        el.webcamVideo.classList.remove('hidden');
+        el.liveCamLabel.textContent = 'Stop';
+        showToast('Camera active — tap the green shutter button to snap & scan.', 'info');
+      } catch (_) {
+        showToast('Camera permission denied or unavailable. Try Photos or samples.', 'warn');
+      }
+    }
+
+    function captureFromWebcam() {
+      const vw = el.webcamVideo.videoWidth;
+      const vh = el.webcamVideo.videoHeight;
+      if (!vw || !vh) {
+        showToast('Camera frame not ready yet. Please try again.', 'warn');
+        return null;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = vw;
+      canvas.height = vh;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(el.webcamVideo, 0, 0, vw, vh);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+      showPhotoInViewfinder(dataUrl, 'image/jpeg', 'Camera capture');
+      return dataUrl;
+    }
+
+    function handleGalleryFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please choose a valid image file.', 'warn');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        showPhotoInViewfinder(result, file.type || 'image/jpeg', file.name || 'Gallery photo');
+        showToast('Photo loaded — tap the green shutter button to identify.', 'info');
+      };
+      reader.onerror = () => {
+        showToast('Could not read the selected image.', 'warn');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadSampleSpecimen(key, loadCardImmediately = false) {
+      const spec = SPECIMENS[key] || SPECIMENS.monstera;
+      const artUrl = createSpecimenArtwork(spec);
+      showPhotoInViewfinder(artUrl, 'image/svg+xml', `Sample: ${spec.commonName}`);
+      if (loadCardImmediately) {
+        renderCareCard({
+          ...spec,
+          imageUrl: artUrl,
+          isLiveAI: false,
+        });
+      }
+    }
+
+    /**
+     * Scanning & AI Identification (Gemini API if key set, otherwise Demo mode).
+     */
+    function setScanningState(active) {
+      state.isScanning = active;
+      el.shutterBtn.disabled = active;
+      el.shutterCamIcon.classList.toggle('hidden', active);
+      el.shutterSpinner.classList.toggle('hidden', !active);
+      el.shutterHint.textContent = active ? 'Scanning...' : 'Tap to Scan';
+    }
+
+    function pickDemoMatch(cluesText, labelText) {
+      const hay = `${cluesText} ${labelText}`.toLowerCase();
+      if (hay.includes('grass') || hay.includes('bermuda') || hay.includes('blade') || hay.includes('node') || hay.includes('lawn')) {
+        return hay.includes('crab') ? SPECIMENS.crabgrass : SPECIMENS.bermuda;
+      }
+      if (hay.includes('neem') || hay.includes('tree') || hay.includes('bark') || hay.includes('trunk')) {
+        return SPECIMENS.neem;
+      }
+      if (hay.includes('tulsi') || hay.includes('basil') || hay.includes('herb')) {
+        return SPECIMENS.tulsi;
+      }
+      return SPECIMENS.monstera;
+    }
+
+    async function analyzeWithGemini(base64Data, mimeType, cluesText) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+      const prompt = [
+        'You are Lucif Scan AI, a plant, tree, and grass identification and care assistant.',
+        'Analyze this image and return ONLY valid JSON with these keys:',
+        'commonName (string), scientificName (string), category ("Plant" or "Tree" or "Grass"),',
+        'family (string), location (string), confidence (string),',
+        'waterDays (number), waterMaxDays (number), waterNote (string),',
+        'fertDays (number), fertMaxDays (number), fertNote (string),',
+        'traits (array of 3 short strings), notes (string).',
+        cluesText ? `User clues: ${cluesText}` : '',
+      ].filter(Boolean).join('\n');
+
+      const body = {
+        contents: [
+          {
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: mimeType || 'image/jpeg',
+                  data: base64Data,
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.3,
+          responseMimeType: 'application/json',
+        },
+      };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      if (!res.ok) {
+        throw new Error(`API error ${res.status}`);
+      }
+
+      const json = await res.json();
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      const parsed = JSON.parse(cleaned);
+
+      return {
+        commonName: parsed.commonName || 'Unidentified Specimen',
+        scientificName: parsed.scientificName || 'Species unknown',
+        category: parsed.category || 'Plant',
+        family: parsed.family || 'Botanical',
+        location: parsed.location || 'field',
+        confidence: parsed.confidence || 'AI Match',
+        waterDays: Number(parsed.waterDays ?? 7),
+        waterMaxDays: Number(parsed.waterMaxDays ?? 10),
+        waterNote: parsed.waterNote || 'Check moisture before watering',
+        fertDays: Number(parsed.fertDays ?? 30),
+        fertMaxDays: Number(parsed.fertMaxDays ?? 45),
+        fertNote: parsed.fertNote || 'Seasonal nutrition',
+        traits: Array.isArray(parsed.traits) && parsed.traits.length ? parsed.traits : ['Visual traits analyzed'],
+        notes: parsed.notes || 'Verify edibility or medicinal claims with a specialist.',
+        isLiveAI: true,
+      };
+    }
+
+    async function handleShutterScan() {
+      if (state.isScanning) return;
+
+      if (!el.webcamVideo.classList.contains('hidden')) {
+        captureFromWebcam();
+      }
+
+      if (!state.currentImageDataUrl) {
+        loadSampleSpecimen('monstera', false);
+      }
+
+      setScanningState(true);
+      const clues = el.clueInput.value.trim();
+
+      try {
+        let resultCardData;
+
+        if (state.apiKey && state.currentBase64 && state.currentMime !== 'image/svg+xml') {
+          try {
+            const liveRes = await analyzeWithGemini(state.currentBase64, state.currentMime, clues);
+            resultCardData = {
+              ...liveRes,
+              imageUrl: state.currentImageDataUrl,
+            };
+          } catch (_) {
+            const fallback = pickDemoMatch(clues, state.currentLabel);
+            resultCardData = {
+              ...fallback,
+              imageUrl: state.currentImageDataUrl,
+              confidence: `${fallback.confidence} (Fallback)`,
+              isLiveAI: false,
+            };
+            showToast('Live API request could not complete — showed demo result.', 'warn');
+          }
+        } else {
+          await new Promise((r) => setTimeout(r, 420));
+          const matched = pickDemoMatch(clues, state.currentLabel);
+          resultCardData = {
+            ...matched,
+            imageUrl: state.currentImageDataUrl,
+            notes: clues ? `${matched.notes} Note: "${clues}".` : matched.notes,
+            isLiveAI: false,
+          };
+        }
+
+        renderCareCard(resultCardData);
+        addScanToHistory(resultCardData);
+        showToast(`Identified: ${resultCardData.commonName}`, 'success');
+      } finally {
+        setScanningState(false);
+      }
+    }
+
+    /**
+     * History persistence in localStorage.
+     */
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        state.history = Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        state.history = [];
+      }
+      renderHistoryList();
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history.slice(0, 15)));
+      } catch (_) {}
+    }
+
+    function addScanToHistory(item) {
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        commonName: item.commonName,
+        scientificName: item.scientificName,
+        category: item.category,
+        confidence: item.confidence,
+        waterDays: item.waterDays,
+        fertDays: item.fertDays,
+        timeLabel: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        specKey: SPECIMENS[item.id] ? item.id : 'monstera',
+      };
+      state.history = [entry, ...state.history].slice(0, 15);
+      saveHistory();
+      renderHistoryList();
+    }
+
+    function clearHistory() {
+      state.history = [];
+      saveHistory();
+      renderHistoryList();
+      showToast('Scan history cleared.', 'info');
+    }
+
+    function renderHistoryList() {
+      if (!state.history.length) {
+        el.historyList.innerHTML = `
+          <div class="soft-card rounded-2xl p-6 text-center ring-1 ring-forestdeep/10">
+            <p class="text-xs font-bold text-inkdark/75">No scans recorded yet</p>
+            <p class="mt-1 text-[11px] text-inkdark/55">Tap the shutter button on the Scan tab to save results.</p>
+          </div>
+        `;
+        return;
+      }
+
+      el.historyList.innerHTML = state.history
+        .map(
+          (item) => `
+          <button
+            type="button"
+            data-history-key="${escapeHtml(item.specKey)}"
+            class="history-item soft-card flex w-full items-center justify-between gap-3 rounded-2xl p-3.5 text-left ring-1 ring-forestdeep/10 transition hover:ring-forestmid/40"
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="rounded-full bg-[#E5EFE7] px-2 py-0.5 text-[10px] font-extrabold text-forestdeep">${escapeHtml(item.category)}</span>
+                <span class="text-[10px] font-semibold text-inkdark/50">${escapeHtml(item.timeLabel)}</span>
+              </div>
+              <p class="mt-1 truncate text-sm font-extrabold text-inkdark">${escapeHtml(item.commonName)}</p>
+              <p class="truncate text-xs italic text-inkdark/60">${escapeHtml(item.scientificName)}</p>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="block text-xs font-extrabold text-careblue">Water ${escapeHtml(item.waterDays)}d</span>
+              <span class="block text-[11px] font-bold text-caregreen">Feed ${escapeHtml(item.fertDays)}d</span>
+            </div>
+          </button>
+        `
+        )
+        .join('');
+
+      el.historyList.querySelectorAll('.history-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.historyKey || 'monstera';
+          loadSampleSpecimen(key, true);
+          switchTab('scan');
+          showToast('Loaded scan into card.', 'info');
+        });
+      });
+    }
+
+    /**
+     * Render Plants & Grass guide lists.
+     */
+    function renderGuideLists() {
+      const allSpecs = Object.values(SPECIMENS);
+      const plantSpecs = allSpecs.filter((s) => s.category !== 'Grass');
+      const grassSpecs = allSpecs.filter((s) => s.category === 'Grass');
+
+      const buildCardHtml = (spec) => `
+        <div class="soft-card overflow-hidden rounded-2xl p-3.5 ring-1 ring-forestdeep/10">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="rounded-full bg-[#E5EFE7] px-2.5 py-0.5 text-[10px] font-extrabold text-forestdeep">${escapeHtml(spec.category)}</span>
+              <h3 class="mt-1 text-sm font-extrabold text-inkdark">${escapeHtml(spec.commonName)}</h3>
+              <p class="text-xs italic text-inkdark/60">${escapeHtml(spec.scientificName)}</p>
+            </div>
+            <button
+              type="button"
+              data-load-spec="${escapeHtml(spec.id)}"
+              class="load-spec-btn shrink-0 rounded-xl bg-forestdeep px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-forestmid"
+            >
+              Open Card
+            </button>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-inkdark/80">${escapeHtml(spec.notes)}</p>
+          <div class="mt-2.5 flex items-center gap-3 text-[11px] font-bold">
+            <span class="text-careblue">Water: every ${spec.waterDays}d</span>
+            <span class="text-caregreen">Fertilizer: every ${spec.fertDays}d</span>
+          </div>
+        </div>
+      `;
+
+      el.plantsList.innerHTML = plantSpecs.map(buildCardHtml).join('');
+      el.grassList.innerHTML = grassSpecs.map(buildCardHtml).join('');
+
+      document.querySelectorAll('.load-spec-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.loadSpec;
+          loadSampleSpecimen(key, true);
+          switchTab('scan');
+          showToast(`Loaded ${SPECIMENS[key]?.commonName || 'specimen'}.`, 'info');
+        });
+      });
+    }
+
+    /**
+     * WhatsApp Share & Join Link (?join= / ?ref=) helpers.
+     */
+    function createInviteUrl() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('join', 'lucif-scan-ai');
+        return url.toString();
+      } catch (_) {
+        return 'https://example.com/?join=lucif-scan-ai';
+      }
+    }
+
+    function syncWhatsAppShare() {
+      const link = createInviteUrl();
+      el.inviteLinkInput.value = link;
+      el.whatsappMsgInput.value =
+        `Join Lucif Scan AI — identify trees, plants, and grasses from photos and track care schedules:\n${link}`;
+      updateWhatsAppHref();
+    }
+
+    function updateWhatsAppHref() {
+      const msg = el.whatsappMsgInput.value.trim() || createInviteUrl();
+      el.whatsappSendAnchor.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
+    function openShareModal() {
+      syncWhatsAppShare();
+      el.shareModal.classList.remove('hidden');
+      el.shareModal.classList.add('flex');
+    }
+
+    function closeShareModal() {
+      el.shareModal.classList.add('hidden');
+      el.shareModal.classList.remove('flex');
+    }
+
+    function copyInviteLink() {
+      const text = el.inviteLinkInput.value;
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Invite link copied to clipboard.', 'success'),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        el.inviteLinkInput.select();
+        document.execCommand('copy');
+        showToast('Invite link copied.', 'success');
+      } catch (_) {
+        showToast('Select and copy the link manually.', 'warn');
+      }
+    }
+
+    function checkInviteQueryParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const refCode = params.get('join') || params.get('ref');
+        if (refCode) {
+          el.inviteBannerText.textContent = `Joined via invite link (${refCode}) — welcome to Lucif Scan AI!`;
+          el.inviteBanner.classList.remove('hidden');
+        }
+      } catch (_) {}
+    }
+
+    /**
+     * API Key Settings helpers.
+     */
+    function updateModeBadge() {
+      const hasKey = Boolean(state.apiKey);
+      el.modeLabel.textContent = hasKey ? 'Live AI' : 'Demo';
+      el.modeDot.className = hasKey
+        ? 'h-1.5 w-1.5 rounded-full bg-caregreen'
+        : 'h-1.5 w-1.5 rounded-full bg-amber-500';
+    }
+
+    function loadApiKey() {
+      try {
+        state.apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+        el.apiKeyInput.value = state.apiKey;
+      } catch (_) {
+        state.apiKey = '';
+      }
+      updateModeBadge();
+    }
+
+    function openSettingsModal() {
+      el.apiKeyInput.value = state.apiKey;
+      el.settingsModal.classList.remove('hidden');
+      el.settingsModal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      el.settingsModal.classList.add('hidden');
+      el.settingsModal.classList.remove('flex');
+    }
+
+    function saveApiKey() {
+      const key = el.apiKeyInput.value.trim();
+      state.apiKey = key;
+      try {
+        if (key) {
+          localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        }
+      } catch (_) {}
+      updateModeBadge();
+      closeSettingsModal();
+      showToast(key ? 'Gemini API key saved.' : 'API key cleared — Demo mode active.', 'success');
+    }
+
+    function clearApiKey() {
+      state.apiKey = '';
+      el.apiKeyInput.value = '';
+      try {
+        localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      } catch (_) {}
+      updateModeBadge();
+      closeSettingsModal();
+      showToast('API key removed.', 'info');
+    }
+
+    /**
+     * Initialize app immediately on load.
+     */
+    function initApp() {
+      loadApiKey();
+      loadHistory();
+      renderGuideLists();
+      checkInviteQueryParam();
+
+      const starter = SPECIMENS.monstera;
+      renderCareCard({
+        ...starter,
+        imageUrl: createSpecimenArtwork(starter),
+        isLiveAI: false,
+      });
+
+      // Start short non-blocking video intro
+      openIntro();
+
+      // Event listeners
+      el.openShareBtn.addEventListener('click', openShareModal);
+      el.closeShareModalBtn.addEventListener('click', closeShareModal);
+      el.copyLinkBtn.addEventListener('click', copyInviteLink);
+      el.whatsappMsgInput.addEventListener('input', updateWhatsAppHref);
+
+      el.openSettingsBtn.addEventListener('click', openSettingsModal);
+      el.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      el.saveApiKeyBtn.addEventListener('click', saveApiKey);
+      el.clearApiKeyBtn.addEventListener('click', clearApiKey);
+
+      el.replayIntroBtn.addEventListener('click', openIntro);
+      el.replayIntroAnimBtn.addEventListener('click', restartIntroAnimation);
+      el.skipIntroBtn.addEventListener('click', closeIntro);
+      el.enterAppBtn.addEventListener('click', closeIntro);
+
+      el.closeInviteBannerBtn.addEventListener('click', () => el.inviteBanner.classList.add('hidden'));
+      el.closeToastBtn.addEventListener('click', hideToast);
+
+      el.resetViewBtn.addEventListener('click', resetViewfinder);
+      el.shutterBtn.addEventListener('click', handleShutterScan);
+      el.liveCamBtn.addEventListener('click', () => {
+        if (!el.webcamVideo.classList.contains('hidden')) {
+          stopCamera();
+        } else {
+          startLiveCamera();
+        }
+      });
+
+      el.galleryInput.addEventListener('change', (e) => {
+        handleGalleryFile(e.target.files?.[0]);
+      });
+
+      el.sampleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          loadSampleSpecimen(btn.dataset.sample, true);
+          showToast(`Loaded ${btn.textContent.trim()}.`, 'info');
+        });
+      });
+
+      el.clueChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const val = chip.dataset.clue || '';
+          const cur = el.clueInput.value.trim();
+          el.clueInput.value = cur ? (cur.includes(val) ? cur : `${cur}, ${val}`) : val;
+        });
+      });
+
+      el.navTabs.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      el.clearHistoryBtn.addEventListener('click', clearHistory);
+      window.addEventListener('beforeunload', stopCamera);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
+```
